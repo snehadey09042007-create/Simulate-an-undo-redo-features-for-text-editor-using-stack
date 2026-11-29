@@ -77,31 +77,25 @@ The program is structured into three logical layers inside a C console applicati
 2. Editor Control Functions (writeText, undo, redo): Controls the movement of text strings between the active buffer and the two stacks.
 3. Custom Stack Engine (struct Stack, push, pop): Manages a 2D character array items[MAX][TEXT_SIZE] and an integer top pointer for both undoStack and redoStack.
 
-## System Architecture of Undo-Redo Text Editor
+```mermaid
+graph TD
+    subgraph L1[1. Presentation Layer]
+        UI["User Interface (Console CLI)<br>Menu Choices (1-5) & Text Input/Output"]
+    end
 
-The system follows a *3-Layer Architecture* implemented in C using in-memory LIFO stacks:
+    subgraph L2[2. Control & Logic Layer]
+        CTRL["Editor Controller Functions (C)<br>writeText() | undo() | redo() | displayText()"]
+    end
 
-### 1. Presentation Layer
-* *Component:* User Interface (Console CLI)
-* *Role:* Handles menu choices (1–5), accepts user text input, and displays updated text or warnings.
+    subgraph L3[3. Data Storage Layer]
+        UNDO["undoStack<br>struct Stack (LIFO)<br>Stores Previous States"]
+        CURR["currentText[]<br>Active Char Buffer<br>Live Document State"]
+        REDO["redoStack<br>struct Stack (LIFO)<br>Stores Undone States"]
+    end
 
-### 2. Control & Logic Layer
-* *Component:* Editor Controller Functions (C)
-* *Functions:* writeText() | undo() | redo() | displayText()
-* *Role:* Receives commands from the UI and coordinates state changes across the data buffers.
-
-### 3. Data Storage Layer (In-Memory / RAM)
-
-| Component | Data Structure | Operations | Purpose |
-| :--- | :--- | :--- | :--- |
-| *undoStack* | struct Stack (LIFO) | push() / pop() | Stores previous text states |
-| *currentText[]* | Active Char Buffer | strcpy() / strcat() | Holds the live document state |
-| *redoStack* | struct Stack (LIFO) | push() / pop() | Stores undone text states |
-
----
-
-### Data Flow Summary
-1. *UI ➔ Controller:* Sends user commands and text input.
-2. *Controller ➔ UI:* Returns updated document text or warning messages.
-3. *Controller ↔️ Storage:* Updates 'currentText[]' and pushes/pops history snapshots between 'undoStack' and 'redoStack'.
- 
+    UI -->|Commands / Text Input| CTRL
+    CTRL -->|Updated Text / Warnings| UI
+    CTRL <-->|push / pop| UNDO
+    CTRL <-->|strcpy / strcat| CURR
+    CTRL <-->|push / pop| REDO
+'''
