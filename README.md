@@ -98,4 +98,31 @@ graph TD
     CTRL <-->|push / pop| UNDO
     CTRL <-->|strcpy / strcat| CURR
     CTRL <-->|push / pop| REDO
-'''
+```
+# 4.2 Data Flow Diagram (DFD) & Flowchart
+
+* Level 0 (Context Flow): The User passes commands (Write, Undo, Redo, Display) to the Text Editor System, and the system outputs either the updated document text or a stack warning message.
+* Operation Flow:
+	• Write: Copy currentText to undoStack--> Reset redoStack.top = -1--> Concatenate new string to currentText using strcat().
+	• Undo: Check undoStack.top == -1. If True, print warning. If False, push(redoStack, currentText) -->pop(undoStack, currentText).
+	• Redo: Check redoStack.top == -1. If True, print warning. If False, push(undoStack, currentText) --> pop(redoStack, currentText).
+4.2.a Data Flow Diagram(DFD) & Flowchart
+```mermaid
+flowchart TD
+    Start(["START"]) --> Init["Initialize undoStack, redoStack (top = -1)<br>& currentText = ''"]
+    Init --> Menu[/"Display Menu & Read User Choice<br>(1: Write, 2: Undo, 3: Redo, 4: Exit)"/]
+    Menu --> Select{"Select<br>Operation"}
+
+    Select -->|"1. Write"| Write["1. Read newText<br>2. push(undoStack, currentText)<br>3. Clear redoStack (top = -1)<br>4. strcat(currentText, newText)<br>5. Display currentText"]
+    Select -->|"2. Undo"| Undo["If undoStack is empty:<br>Print 'Nothing to Undo'<br>Else:<br>push(redoStack, currentText)<br>pop(undoStack, currentText)<br>Display currentText"]
+    Select -->|"3. Redo"| Redo["If redoStack is empty:<br>Print 'Nothing to Redo'<br>Else:<br>push(undoStack, currentText)<br>pop(redoStack, currentText)<br>Display currentText"]
+    Select -->|"4. Exit"| Stop(["STOP"])
+
+    Write -->|"Loop back for next user operation"| Menu
+    Undo --> Menu
+    Redo --> Menu
+```
+
+
+
+
