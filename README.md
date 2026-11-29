@@ -143,5 +143,241 @@ flowchart TD
 * Step 4: Call pop(&undoStack, currentText).
 * Step 5: Stop.
 
+CHAPTER 5: IMPLEMENTATION
+
+
+5.1 Development Environment
+
+We developed and tested the entire project in C using Visual Studio Code (VS Code) as our primary IDE and compiled it with the MinGW GCC Compiler. Since C does not have built-in stack containers, we used standard C libraries (<stdio.h>, <stdlib.h>, <string.h>) to build our custom Stack structure and string handling functions. For version control and source code management, we used Git and hosted the repository on GitHub, running the compiled executable locally on a Windows 11 environment.
+
+Source code 
+
+#include <stdio.h>
+#include <string.h>
+
+#define MAX 50          
+#define SIZE 500        
+
+struct Stack {
+    char data[MAX][SIZE];
+    int top;
+};
+
+struct Stack undoStack, redoStack;
+char currentText[SIZE] = "";
+
+
+void push(struct Stack *s, char str[]) {
+    if (s->top == MAX - 1) {
+        printf("Stack Overflow! Cannot save more history.\n");
+        return;
+    }
+    s->top++;
+    strcpy(s->data[s->top], str);
+}
+
+
+void pop(struct Stack *s, char str[]) {
+    if (s->top == -1) {
+        return;
+    }
+    strcpy(str, s->data[s->top]);
+    s->top--;
+}
+
+
+void writeText() {
+    char newText[SIZE];
+    printf("Enter text to add: ");
+    fgets(newText, SIZE, stdin);
+    
+    
+    newText[strcspn(newText, "\n")] = '\0';
+
+    
+    if (strlen(currentText) + strlen(newText) >= SIZE - 1) {
+        printf("Text limit reached! Cannot add more.\n");
+        return;
+    }
+
+    
+    push(&undoStack, currentText);
+
+    
+    redoStack.top = -1;
+
+    
+    strcat(currentText, newText);
+    printf("Text added.\n");
+}
+
+
+void undo() {
+    if (undoStack.top == -1) {
+        printf("Nothing to Undo!\n");
+        return;
+    }
+    push(&redoStack, currentText);
+    pop(&undoStack, currentText);
+    printf("Undo done.\n");
+}
+
+
+void redo() {
+    if (redoStack.top == -1) {
+        printf("Nothing to Redo!\n");
+        return;
+    }
+    push(&undoStack, currentText);
+    pop(&redoStack, currentText);
+    printf("Redo done.\n");
+}
+
+
+void showText() {
+    printf("\n-----------------------------\n");
+    if (strlen(currentText) == 0) {
+        printf("Current Text: [Empty]\n");
+    } else {
+        printf("Current Text: %s\n", currentText);
+    }
+    printf("-----------------------------\n");
+}
+
+int main() {
+    int choice;
+    undoStack.top = -1;
+    redoStack.top = -1;
+printf("=== Simple Text Editor (Undo / Redo using Stack) ===\n");
+    while (1) {
+        printf("\n1. Write Text\n2. Undo\n3. Redo\n4. Display Text\n5. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+        getchar(); 
+        switch (choice) {
+            case 1:
+                writeText();
+                showText();
+                break;
+            case 2:
+                undo();
+                showText();
+                break;
+            case 3:
+                redo();
+                showText();
+                break;
+            case 4:
+                showText();
+                break;
+            case 5:
+                printf("Exiting program...\n");
+                return 0;
+            default:
+                printf("Invalid choice! Try again.\n");
+        }
+    }
+    return 0;
+}
+
+
+# Output
+=== Simple Text Editor (Undo / Redo using Stack) ===
+
+1. Write Text
+2. Undo
+3. Redo
+4. Display Text
+5. Exit
+Enter your choice: 1
+Enter text to add: Hello 
+Text added.
+
+-----------------------------
+Current Text: Hello 
+-----------------------------
+
+1. Write Text
+2. Undo
+3. Redo
+4. Display Text
+5. Exit
+Enter your choice: 1
+Enter text to add: BBIT
+Text added.
+
+-----------------------------
+Current Text: Hello BBIT
+-----------------------------
+
+1. Write Text
+2. Undo
+3. Redo
+4. Display Text
+5. Exit
+Enter your choice: 2
+Undo done.
+
+-----------------------------
+Current Text: Hello 
+-----------------------------
+
+1. Write Text
+2. Undo
+3. Redo
+4. Display Text
+5. Exit
+Enter your choice: 3
+Redo done.
+
+-----------------------------
+Current Text: Hello BBIT
+-----------------------------
+
+1. Write Text
+2. Undo
+3. Redo
+4. Display Text
+5. Exit
+Enter your choice: 2
+Undo done.
+
+-----------------------------
+Current Text: Hello 
+-----------------------------
+
+1. Write Text
+2. Undo
+3. Redo
+4. Display Text
+5. Exit
+Enter your choice: 2
+Undo done.
+
+-----------------------------
+Current Text: [Empty]
+-----------------------------
+
+1. Write Text
+2. Undo
+3. Redo
+4. Display Text
+5. Exit
+Enter your choice: 2
+Nothing to Undo!
+
+-----------------------------
+Current Text: [Empty]
+-----------------------------
+
+1. Write Text
+2. Undo
+3. Redo
+4. Display Text
+5. Exit
+Enter your choice: 5
+Exiting program...
+
+[Process completed - press Enter
 
 
