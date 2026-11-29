@@ -189,23 +189,25 @@ void pop(struct Stack *s, char str[]) {
 void writeText() {
     char newText[SIZE];
     printf("Enter text to add: ");
-    fgets(newText, SIZE, stdin);  
+    fgets(newText, SIZE, stdin);
+    
+    
     newText[strcspn(newText, "\n")] = '\0';
 
     
-   if (strlen(currentText) + strlen(newText) >= SIZE - 1) {
+    if (strlen(currentText) + strlen(newText) >= SIZE - 1) {
         printf("Text limit reached! Cannot add more.\n");
         return;
     }
 
     
-   push(&undoStack, currentText);
+    push(&undoStack, currentText);
 
     
-  redoStack.top = -1;
+    redoStack.top = -1;
 
     
- strcat(currentText, newText);
+    strcat(currentText, newText);
     printf("Text added.\n");
 }
 
@@ -215,8 +217,7 @@ void undo() {
         printf("Nothing to Undo!\n");
         return;
     }
-	
-push(&redoStack, currentText);
+    push(&redoStack, currentText);
     pop(&undoStack, currentText);
     printf("Undo done.\n");
 }
@@ -245,14 +246,19 @@ void showText() {
 
 int main() {
     int choice;
+
+   
     undoStack.top = -1;
     redoStack.top = -1;
-printf("=== Simple Text Editor (Undo / Redo using Stack) ===\n");
+
+    printf("=== Simple Text Editor (Undo / Redo using Stack) ===\n");
+
     while (1) {
         printf("\n1. Write Text\n2. Undo\n3. Redo\n4. Display Text\n5. Exit\n");
         printf("Enter your choice: ");
         scanf("%d", &choice);
         getchar(); 
+
         switch (choice) {
             case 1:
                 writeText();
@@ -277,8 +283,6 @@ printf("=== Simple Text Editor (Undo / Redo using Stack) ===\n");
         }
     }
     return 0;
-}
-
 
 # Output
 === Simple Text Editor (Undo / Redo using Stack) ===
