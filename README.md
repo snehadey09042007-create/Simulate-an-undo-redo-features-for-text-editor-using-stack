@@ -246,8 +246,6 @@ void showText() {
 
 int main() {
     int choice;
-
-   
     undoStack.top = -1;
     redoStack.top = -1;
 
@@ -383,4 +381,26 @@ Exiting program...
 
 [Process completed - press Enter
 
+# 5.2 Database / File Handling Implementation
+
+No external database or file system is used in this version of the project. All document states are created, stored, and retrieved dynamically in primary memory (RAM) using fixed-size 2D character arrays (char items[MAX][TEXT_SIZE]) inside two struct Stack instances (undoStack and redoStack). Data validation is handled before every write and pop operation by checking isFull(), isEmpty(), and TEXT_SIZE limits so that memory is maintained safely without buffer overflows.
+
+# 5.3 Integration of Components
+
+The project integrates three main components inside a single C workflow:
+1. User Interface (main function): Displays the menu and captures user commands.
+2. Editor Logic (writeText, undo, redo): Acts as the middle layer that coordinates text updates.
+3. Stack Storage (push, pop): Handles low-level array indexing and string copying.
+Typical Operation Workflow: When a user selects Write Text, main() reads the string using fgets() and passes it to writeText(). writeText() calls push(&undoStack, currentText) to back up the old state, resets redoStack, appends the new text via strcat(), and finally calls displayText() to show the updated output on screen.
+
+# 5.4. Source Code Repository
+| Test ID | Action Performed | Expected Output | Observed Output | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| *TC-01* | Choose 1, enter "Hello " | Current text becomes "Hello " | "Hello " displayed on screen | Pass |
+| *TC-02* | Choose 1, enter "BBIT" | Current text becomes "Hello BBIT" | "Hello BBIT" displayed on screen | Pass |
+| *TC-03* | Choose 2 (Undo) | Reverts text back to "Hello " | "Hello " displayed on screen | Pass |
+| *TC-04* | Choose 3 (Redo) | Restores text to "Hello BBIT" | "Hello BBIT" displayed on screen | Pass |
+| *TC-05* | Choose 2 (Undo) three times continuously | Reverts to [Empty], then prints "Nothing to Undo!" | Warning shown properly without crash | Pass |
+| *TC-06* | Undo once, write "Kolkata", then choose 3 (Redo) | Redo stack resets; Redo prints "Nothing to Redo!" | Warning shown; text stays "Hello Kolkata" | Pass |
+| *TC-07* | Enter an invalid menu option like 8 | Prints "Invalid choice! Try again." | Error message shown properly | Pass |
 
