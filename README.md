@@ -122,7 +122,26 @@ flowchart TD
     Undo --> Menu
     Redo --> Menu
 ```
+# 4.3 Algorithm / Logic
 
+1. Algorithm for push(Stack *s, char text[ ])
+* Step 1: Start.
+* Step 2: Check if s->top == MAX - 1. If true, print "Stack Overflow" and return.
+* Step 3: Increment s->top by 1 (s->top++).
+* Step 4: Copy text into s->items[s->top] using strcpy().
+* Step 5: Stop.
+2. Algorithm for pop(Stack *s, char dest[ ])
+* Step 1: Start.
+* Step 2: Check if s->top == -1. If true, return 0 (Underflow).
+* Step 3: Copy s->items[s->top] into dest using strcpy().
+* Step 4: Decrement s->top by 1 (s->top--).
+* Step 5: Return 1 (Success).
+3. Algorithm for undo()
+* Step 1: Start.
+* Step 2: If undoStack.top == -1, print "Nothing to Undo!" and go to Step 5.
+* Step 3: Call push(&redoStack, currentText).
+* Step 4: Call pop(&undoStack, currentText).
+* Step 5: Stop.
 
 
 
