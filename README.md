@@ -1,1 +1,57 @@
+# CHAPTER 1: INTRODUCTION 
 
+# 1.1 Background 
+Whenever we type something in Notepad, MS Word, or any code editor, we often make spelling mistakes or accidentally delete a line we actually needed. In those moments, pressing Ctrl + Z (Undo) brings our previous text back right away, and Ctrl + Y (Redo) restores what we just undid. Behind the scenes, this everyday feature works using a fundamental Data Structure called a Stack. Since a stack follows the Last-In, First-Out (LIFO) rule, the most recent change made by the user is always the first one to be reversed. 
+
+# 1.2 Problem Statement 
+If a text editor does not have an Undo or Redo mechanism, fixing mistakes becomes frustrating for the user. Without state tracking: 
+- Time consumption: The user has to manually retype deleted sentences or delete wrong words character by character. 
+- Human error: While retyping lost content from memory, users easily make new typing mistakes. 
+- Storage wastage: Saving separate backup files after every minor edit wastes disk space and becomes difficult to organize. 
+
+# 1.3 Objectives 
+- To understand how the LIFO property of a Stack applies to real-world software features like Undo and Redo. 
+- To implement a custom Stack data structure from scratch in C using structures (struct) and character arrays. 
+- To build a menu-driven text editor simulation that supports writing text, undoing changes, redoing changes, and viewing the current document. 
+- To ensure both stack overflow and stack underflow conditions are handled safely without crashing the program. 
+- To document the working logic, test cases, and future improvements clearly in this report. 
+
+# CHAPTER 2: PROJECT PLANNING AND PROBLEM ANALYSIS 
+
+# 2.1 Initial Team Meeting 
+In our first group discussion, we decided to build a practical Data Structures and Algorithms (DSA) project using C programming rather than relying on built-in libraries. We chose "Simulation of Undo-Redo Feature for a Text Editor Using Stack" because we use this feature daily, and writing the stack operations (push, pop, isEmpty, isFull) ourselves in C helps us apply what we learned in our DSA classes. We planned a 2-week schedule covering logic design, coding, testing, and report writing. 
+
+# 2.2 Brainstorming and Requirement Identification 
+We initially considered using a single 2D character array with manual index tracking to store previous text versions. However, shifting indices manually whenever a user undoes and re-types text gets messy. Defining a dedicated Stack structure in C makes the logic clean because we only ever interact with the top index. 
+- Functional Requirements: 
+
+	1. Option to write or append new text to the existing document. 
+
+	2. Option to Undo the last text addition. 
+
+	3. Option to Redo an action that was just undone. 
+
+	4. Option to display the current text on the screen. 
+
+- Non-Functional Requirements: 
+
+	1. Fast execution (O(1) time complexity for push and pop). 
+
+	2. Proper warning messages for Stack Underflow (empty stack) and Stack Overflow (full stack). 
+
+	3. Clean, readable terminal menu so anyone can test it easily. 
+
+# 2.3 Proposed Solution 
+Our solution uses two custom stacks (undoStack and redoStack) declared using a struct Stack in C, along with a global character array currentText that holds what is currently visible on the screen: 
+1. undoStack: Whenever the user adds new text, we first copy the existing currentText onto undoStack using push() before concatenating the new text. 
+2. redoStack: Whenever the user performs an Undo, we push() the currentText onto redoStack and pop() the top string from undoStack to restore the previous state. 
+Also, if the user performs an Undo and then writes something brand new, we reset redoStack.top = -1 (clearing the redo history) so old undone states do not mix with the new edits. 
+
+# 2.4 Project Schedule and Task Allocation		
+| Task / Activity | Assigned Member(s) | Planned Timeline | Status |
+| :--- | :--- | :--- | :--- |
+| Requirement analysis | Sneha Dey | Nov 22 – Nov 23, 2026 | Completed |
+| System design | Sneha Dey | Nov 24 – Nov 25, 2026 | Completed |
+| Development | Sneha Dey | Nov 26 – Nov 27, 2026 | Completed |
+| Testing | Sneha Dey | Nov 28, 2026 | Completed |
+| Documentation | Sneha Dey | Nov 29, 2026 | Completed |
