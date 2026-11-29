@@ -55,3 +55,19 @@ Also, if the user performs an Undo and then writes something brand new, we reset
 | Development | Sneha Dey | Nov 26 – Nov 27, 2026 | Completed |
 | Testing | Sneha Dey | Nov 28, 2026 | Completed |
 | Documentation | Sneha Dey | Nov 29, 2026 | Completed |
+
+# CHAPTER 3: REQUIREMENT ANALYSIS AND FEASIBILITY STUDY 
+## Hardware and Software Requirements
+
+| Category | Requirement / Specification |
+| :--- | :--- |
+| *Processor* | Intel Core i3 (8th Gen) / AMD Ryzen 3 or above |
+| *RAM* | 4 GB minimum (8 GB used during development) |
+| *Storage* | 200 MB free space for compiler and source files |
+| *Operating System* | Windows 10 / Windows 11 (64-bit) |
+| *Programming Language(s)* | C (ANSI C / C99 Standard) |
+| *Frameworks / Libraries* | Standard C Libraries (<stdio.h>, <stdlib.h>, <string.h>) |
+| *Database* | Not required (States are stored temporarily in RAM using arrays/structs) |
+| *Development Tools* | Visual Studio Code (VS Code) / Code::Blocks, MinGW GCC Compiler |
+
+ 
