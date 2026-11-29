@@ -189,25 +189,23 @@ void pop(struct Stack *s, char str[]) {
 void writeText() {
     char newText[SIZE];
     printf("Enter text to add: ");
-    fgets(newText, SIZE, stdin);
-    
-    
+    fgets(newText, SIZE, stdin);  
     newText[strcspn(newText, "\n")] = '\0';
 
     
-    if (strlen(currentText) + strlen(newText) >= SIZE - 1) {
+   if (strlen(currentText) + strlen(newText) >= SIZE - 1) {
         printf("Text limit reached! Cannot add more.\n");
         return;
     }
 
     
-    push(&undoStack, currentText);
+   push(&undoStack, currentText);
 
     
-    redoStack.top = -1;
+  redoStack.top = -1;
 
     
-    strcat(currentText, newText);
+ strcat(currentText, newText);
     printf("Text added.\n");
 }
 
@@ -217,7 +215,8 @@ void undo() {
         printf("Nothing to Undo!\n");
         return;
     }
-    push(&redoStack, currentText);
+	
+push(&redoStack, currentText);
     pop(&undoStack, currentText);
     printf("Undo done.\n");
 }
