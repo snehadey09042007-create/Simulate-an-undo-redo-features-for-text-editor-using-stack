@@ -394,6 +394,8 @@ The project integrates three main components inside a single C workflow:
 Typical Operation Workflow: When a user selects Write Text, main() reads the string using fgets() and passes it to writeText(). writeText() calls push(&undoStack, currentText) to back up the old state, resets redoStack, appends the new text via strcat(), and finally calls displayText() to show the updated output on screen.
 
 # 5.4. Source Code Repository
+
+# CHAPTER 6: TESTING AND VALIDATION
 | Test ID | Action Performed | Expected Output | Observed Output | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | *TC-01* | Choose 1, enter "Hello " | Current text becomes "Hello " | "Hello " displayed on screen | Pass |
@@ -404,3 +406,27 @@ Typical Operation Workflow: When a user selects Write Text, main() reads the str
 | *TC-06* | Undo once, write "Kolkata", then choose 3 (Redo) | Redo stack resets; Redo prints "Nothing to Redo!" | Warning shown; text stays "Hello Kolkata" | Pass |
 | *TC-07* | Enter an invalid menu option like 8 | Prints "Invalid choice! Try again." | Error message shown properly | Pass |
 
+
+# 6.2 Error Handling and Validation
+
+* Stack Underflow Protection: Before popping any string from undoStack or redoStack, the program checks if top == -1. If the stack is empty, it prints "Nothing to Undo!" or "Nothing to Redo!" instead of reading invalid array indices.
+* Stack Overflow Protection: In the push() function, the program checks if top == MAX - 1 (50 steps). If the history limit is reached, it displays "Stack Overflow! Cannot save more history." safely.
+* Text Size Limit Check: Before joining new text in writeText(), strlen(currentText) + strlen(newText) is checked against SIZE - 1 (500 characters) so the string never overflows the character array.
+* Input Buffer Cleanup: getchar() is placed right after scanf("%d", &choice) so the leftover newline character does not skip the fgets() text input.
+
+# 6.3 Testing Summary
+
+We tested the program using all 7 test cases listed above, covering normal typing, Undo/Redo transitions, empty stack warnings, and invalid menu numbers. During initial testing, fgets() was skipping user input right after scanf(), which we fixed by adding getchar() to clear the input buffer. After fixing that issue, all test cases passed successfully and the program ran smoothly without any crashes.
+
+# CHAPTER 7: CONCLUSION AND FUTURE SCOPE
+
+
+# 7.1 Conclusion
+
+In this project, we successfully built a console-based Text Editor simulation in C that performs Undo and Redo operations using the Stack data structure. By writing our own Stack structure along with push() and pop() functions from scratch, we practically implemented the Last-In, First-Out (LIFO) principle. All our main objectives—including instant state recovery, timeline resetting when new text is added after an undo, and proper underflow/overflow error handling—were achieved. One honest limitation of our current version is that it uses fixed-size arrays (MAX = 50 and SIZE = 500), which limits the maximum number of undo steps and total document length.
+
+# 7.2 Future Scope
+
+* Enhancement 1: Replace the static array stack with a Dynamic Linked List Stack using malloc() and free() so users can perform unlimited Undo and Redo steps without hitting a fixed limit.
+* Enhancement 2: Add File Handling (FILE *fp) using fopen(), fprintf(), and fgets() so users can open existing .txt files, edit them, and save their final work permanently on the computer.
+* Enhancement 3: Add a Delete / Backspace feature so users can also erase words or characters and use Undo/Redo to recover deleted text.
