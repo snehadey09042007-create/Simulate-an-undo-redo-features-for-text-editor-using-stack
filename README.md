@@ -118,15 +118,87 @@ The program is structured into three logical layers inside a C console applicati
 
 # 4.2 Data Flow Diagram (DFD) & Flowchart
 
-* Level 0 (Context Flow): The User passes commands (Write, Undo, Redo, Display) to the Text Editor System, and the system outputs either the updated document text or a stack warning message.
-* Operation Flow:
-	• Write: Copy currentText to undoStack--> Reset redoStack.top = -1--> Concatenate new string to currentText using strcat().
-	• Undo: Check undoStack.top == -1. If True, print warning. If False, push(redoStack, currentText) -->pop(undoStack, currentText).
-	• Redo: Check redoStack.top == -1. If True, print warning. If False, push(undoStack, currentText) --> pop(redoStack, currentText).
-4.2.a Data Flow Diagram(DFD) & Flowchart
-```mermaid
+## 4.2 Control Flowchart
+
+### Figure 4.2: Control Flowchart for Undo-Redo Text Editor
+
+text
+                        +-----------------------+
+
+                        |         START         |
+                        +-----------------------+
+                                    |
+                                    v
+            +-----------------------------------------------+
+
+            | Initialize undoStack, redoStack (top = -1)    |
+            | & currentText = ""                            |
+            +-----------------------------------------------+
+                                    |
+                                    v
+        +-------------------------------------------------------+
+
+        | Display Menu & Read Choice                            |  <---+
+        | (1: Write, 2: Undo, 3: Redo, 4: Display, 5: Exit)     |      |
+        +-------------------------------------------------------+      |
+
+                                    |                                  |
+                                    v                                  |
+                        /-----------------------\                      |
+                       /    Select Operation     \                     |
+                       \    (1 / 2 / 3 / 4 / 5)  /                     |
+                        \-----------------------/                      |
+      +-------------+-------+-------+-------+-------------+            |
+
+      |             |               |       |             |            |
+  [1. Write]    [2. Undo]       [3. Redo] [4. Display] [5. Exit]       |
+
+      |             |               |       |             |            |
+      v             v               v       |             v            |
++-----------+ +-----------+ +-----------+   |        +---------+       |
+
+|Read       | |Is undo    | |Is redo    |   |        |  STOP   |       |
+|newText    | |Stack Empty| |Stack Empty|   |        +---------+       |
+
++-----------+ +-----------+ +-----------+   |                          |
+
+      |         |       |     |       |     |                          |
+      v       [Yes]   [No]  [Yes]   [No]    |                          |
++-----------+   |       |     |       |     |                          |
+
+|Empty or   |   v       v     v       v     |                          |
+|Limit Full?| +---+   +---+ +---+   +---+   |                          |
++-----------+ |Msg|   |Psh| |Msg|   |Psh|   |                          |
+
+  |       |   |No |   |Red| |No |   |Und|   |                          |
+[Yes]   [No]  |Und|   |Pop| |Red|   |Pop|   |                          |
+
+  |       |   +---+   |Und| +---+   |Red|   |                          |
+  |       v     |     +---+   |     +---+   |                          |
+  |    +-----+  |       |     |       |     |                          |
+  |    |Push |  |       |     |       |     |                          |
+  |    |Undo,|  |       |     |       |     |                          |
+  |    |Clear|  |       |     |       |     |                          |
+  |    |Redo,|  |       |     |       |     |                          |
+  |    |stcat|  |       |     |       |     |                          |
+  |    +-----+  |       |     |       |     |                          |
+  |       |     |       |     |       |     |                          |
+  +-------+-----+-------+-----+-------+-----+                          |
+
+                        |                                              |
+                        v                                              |
+               +-----------------+                                     |
+
+               |   showText()    |                                     |
+               +-----------------+                                     |
+
+                        |                                              |
+                        +----------------------------------------------+
+                            (Loop back for next user operation)
+
 
 ```
+
 # 4.3 Algorithm / Logic
 
 1. Algorithm for push(Stack *s, char text[ ])
