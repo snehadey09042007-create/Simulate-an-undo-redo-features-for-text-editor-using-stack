@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSA Mini Project: Simple Text Editor</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 30px 15px;
+            display: flex;
+            justify-content: center;
+            color: #333;
+        }
+        .card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 550px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        h2 {
+            text-align: center;
+            margin: 0 0 5px 0;
+            color: #1f2937;
+            font-size: 24px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #6b7280;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+        }
+        input[type="text"]:focus {
+            border-color: #1a73e8;
+        }
+        .btn {
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn:hover {
+            opacity: 0.9;
+        }
+        .btn-primary {
+            width: 100%;
+            background-color: #1a73e8;
+            color: white;
+            margin-bottom: 10px;
+        }
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .btn-undo {
+            flex: 1;
+            background-color: #e5e7eb;
+            color: #1f2937;
+        }
+        .btn-redo {
+            flex: 1;
+            background-color: #1e8e3e;
+            color: white;
+        }
+        .status-box {
+            background-color: #f8fafc;
+            border-left: 4px solid #1a73e8;
+            padding: 12px 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            font-size: 15px;
+        }
+        .status-label {
+            color: #64748b;
+            font-weight: 600;
+        }
+        .status-value {
+            color: #0f172a;
+            font-weight: bold;
+            word-break: break-word;
+        }
+        .message {
+            font-size: 13px;
+            color: #d93025;
+            margin-bottom: 12px;
+            text-align: center;
+            min-height: 18px;
+        }
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+        .stack-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .stack-item {
+            background-color: #f9fafb;
+            border: 1px solid #e5e7eb;
+            padding: 10px 14px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+        .badge {
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            color: white;
+        }
+        .badge-undo {
+            background-color: #d97706;
+        }
+        .badge-redo {
+            background-color: #0284c7;
+        }
+        .empty-text {
+            color: #9ca3af;
+            font-size: 13px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Simple Text Editor</h2>
+    <div class="subtitle">Stack Implementation (Undo / Redo Operation)</div>
+
+    <div class="input-group">
+        <input type="text" id="textInput" placeholder="Enter text to add..." onkeypress="handleKeyPress(event)">
+    </div>
+
+    <button class="btn btn-primary" onclick="writeText()">1. Write Text (Push to Undo Stack)</button>
+
+    <div class="btn-row">
+        <button class="btn btn-undo" onclick="undoText()">2. Undo</button>
+        <button class="btn btn-redo" onclick="redoText()">3. Redo</button>
+    </div>
+
+    <div id="msgBox" class="message"></div>
+
+    <div class="status-box">
+        <span class="status-label">Current Text: </span>
+        <span id="currentTextDisplay" class="status-value">[Empty]</span>
+    </div>
+
+    <div class="section-title">4. Undo Stack History (Top First)</div>
+    <div id="undoStackList" class="stack-list">
+        <div class="empty-text">Undo Stack is empty</div>
+    </div>
+
+    <div class="section-title">5. Redo Stack History (Top First)</div>
+    <div id="redoStackList" class="stack-list">
+        <div class="empty-text">Redo Stack is empty</div>
+    </div>
+</div>
+
+<script>
+    const MAX = 50;
+    let undoStack = [];
+    let redoStack = [];
+    let currentText = "";
+
+    function showMessage(text, isError = true) {
+        const msgBox = document.getElementById("msgBox");
+        msgBox.style.color = isError ? "#d93025" : "#1e8e3e";
+        msgBox.textContent = text;
+        setTimeout(() => { msgBox.textContent = ""; }, 2500);
+    }
+
+    function handleKeyPress(e) {
+        if (e.key === "Enter") {
+            writeText();
+        }
+    }
+
+    function writeText() {
+        const input = document.getElementById("textInput");
+        const newText = input.value;
+
+        if (newText === "") {
+            showMessage("Please enter some text first!");
+            return;
+        }
+
+        if (undoStack.length >= MAX) {
+            showMessage("Stack Overflow! Cannot save more history.");
+            return;
+        }
+
+        undoStack.push(currentText);
+        redoStack = [];
+        currentText += newText;
+        input.value = "";
+
+        showMessage("Text added.", false);
+        updateUI();
+    }
+
+    function undoText() {
+        if (undoStack.length === 0) {
+            showMessage("Nothing to Undo!");
+            return;
+        }
+
+        redoStack.push(currentText);
+        currentText = undoStack.pop();
+        showMessage("Undo done.", false);
+        updateUI();
+    }
+
+    function redoText() {
+        if (redoStack.length === 0) {
+            showMessage("Nothing to Redo!");
+            return;
+        }
+
+        undoStack.push(currentText);
+        currentText = redoStack.pop();
+        showMessage("Redo done.", false);
+        updateUI();
+    }
+
+    function updateUI() {
+        const display = document.getElementById("currentTextDisplay");
+        display.textContent = currentText === "" ? "[Empty]" : "${currentText}";
+
+        const undoList = document.getElementById("undoStackList");
+        if (undoStack.length === 0) {
+            undoList.innerHTML = '<div class="empty-text">Undo Stack is empty</div>';
+        } else {
+            undoList.innerHTML = "";
+            for (let i = undoStack.length - 1; i >= 0; i--) {
+                const stateText = undoStack[i] === "" ? "[Empty]" : "${undoStack[i]}";
+                const label = i === undoStack.length - 1 ? "Top" : Index ${i};
+                undoList.innerHTML += `
+                    <div class="stack-item">
+                        <span>${stateText}</span>
+                        <span class="badge badge-undo">${label}</span>
+                    </div>`;
+            }
+        }
+
+        const redoList = document.getElementById("redoStackList");
+        if (redoStack.length === 0) {
+            redoList.innerHTML = '<div class="empty-text">Redo Stack is empty</div>';
+        } else {
+            redoList.innerHTML = "";
+            for (let i = redoStack.length - 1; i >= 0; i--) {
+                const stateText = redoStack[i] === "" ? "[Empty]" : "${redoStack[i]}";
+                const label = i === redoStack.length - 1 ? "Top" : Index ${i};
+                redoList.innerHTML += `
+                    <div class="stack-item">
+                        <span>${stateText}</span>
+                        <span class="badge badge-redo">${label}</span>
+                    </div>`;
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
