@@ -77,28 +77,45 @@ The program is structured into three logical layers inside a C console applicati
 2. Editor Control Functions (writeText, undo, redo): Controls the movement of text strings between the active buffer and the two stacks.
 3. Custom Stack Engine (struct Stack, push, pop): Manages a 2D character array items[MAX][TEXT_SIZE] and an integer top pointer for both undoStack and redoStack.
 
-```mermaid
-graph TD
-    subgraph L1[1. Presentation Layer]
-        UI["User Interface (Console CLI)<br>Menu Choices (1-5) & Text Input/Output"]
-    end
 
-    subgraph L2[2. Control & Logic Layer]
-        CTRL["Editor Controller Functions (C)<br>writeText() | undo() | redo() | displayText()"]
-    end
+### Figure 4.1: System Architecture of Undo-Redo Text Editor
 
-    subgraph L3[3. Data Storage Layer]
-        UNDO["undoStack<br>struct Stack (LIFO)<br>Stores Previous States"]
-        CURR["currentText[]<br>Active Char Buffer<br>Live Document State"]
-        REDO["redoStack<br>struct Stack (LIFO)<br>Stores Undone States"]
-    end
+```text
+[1. Presentation Layer]
+         +-------------------------------------------------------+
 
-    UI -->|Commands / Text Input| CTRL
-    CTRL -->|Updated Text / Warnings| UI
-    CTRL <-->|push / pop| UNDO
-    CTRL <-->|strcpy / strcat| CURR
-    CTRL <-->|push / pop| REDO
+         |            User Interface (Console CLI)               |
+         |        Menu Choices (1-5) & Text Input/Output         |
+         +-------------------------------------------------------+
+                         |                       ^
+              Commands / |                       | Updated Text /
+              Text Input |                       | Warnings
+                         v                       |
+  [2. Control & Logic Layer]
+         +-------------------------------------------------------+
+
+         |          Editor Controller Functions (C)              |
+         |      writeText() | undo() | redo() | showText()       |
+         +-------------------------------------------------------+
+                    ^                ^                ^
+
+                    |                |                |
+        push()/pop()|    strcpy()/   |    push()/pop()|
+
+                    |    strcat()    |                |
+                    v                v                v
+  [3. Data Storage Layer (In-Memory / RAM)]
+  +---------------------------------------------------------------------+
+
+  |  +-------------------+  +-------------------+  +-----------------+  |
+  |  |     undoStack     |  | currentText[SIZE] |  |    redoStack    |  |
+  |  |                   |  |                   |  |                 |  |
+  |  | struct Stack(LIFO)|  | Active Char Buffer|  |struct Stack(LIFO|  |
+  |  | Previous States   |  | Live Doc State    |  | Undone States   |  |
+  |  +-------------------+  +-------------------+  +-----------------+  |
+  +---------------------------------------------------------------------+
 ```
+
 # 4.2 Data Flow Diagram (DFD) & Flowchart
 
 * Level 0 (Context Flow): The User passes commands (Write, Undo, Redo, Display) to the Text Editor System, and the system outputs either the updated document text or a stack warning message.
@@ -108,19 +125,7 @@ graph TD
 	• Redo: Check redoStack.top == -1. If True, print warning. If False, push(undoStack, currentText) --> pop(redoStack, currentText).
 4.2.a Data Flow Diagram(DFD) & Flowchart
 ```mermaid
-flowchart TD
-    Start(["START"]) --> Init["Initialize undoStack, redoStack (top = -1)<br>& currentText = ''"]
-    Init --> Menu[/"Display Menu & Read User Choice<br>(1: Write, 2: Undo, 3: Redo, 4: Exit)"/]
-    Menu --> Select{"Select<br>Operation"}
 
-    Select -->|"1. Write"| Write["1. Read newText<br>2. push(undoStack, currentText)<br>3. Clear redoStack (top = -1)<br>4. strcat(currentText, newText)<br>5. Display currentText"]
-    Select -->|"2. Undo"| Undo["If undoStack is empty:<br>Print 'Nothing to Undo'<br>Else:<br>push(redoStack, currentText)<br>pop(undoStack, currentText)<br>Display currentText"]
-    Select -->|"3. Redo"| Redo["If redoStack is empty:<br>Print 'Nothing to Redo'<br>Else:<br>push(undoStack, currentText)<br>pop(redoStack, currentText)<br>Display currentText"]
-    Select -->|"4. Exit"| Stop(["STOP"])
-
-    Write -->|"Loop back for next user operation"| Menu
-    Undo --> Menu
-    Redo --> Menu
 ```
 # 4.3 Algorithm / Logic
 
@@ -289,6 +294,106 @@ int main() {
     }
     return 0;
 }</code></pre>
+
+output
+Output 
+=== Simple Text Editor (Undo / Redo using Stack) ===
+
+1. Write Text
+2. Undo
+3. Redo
+4. Display Text
+5. Exit
+Enter your choice: 1
+Enter text to add: Hello 
+Text added.
+
+-----------------------------
+Current Text: Hello 
+-----------------------------
+
+1. Write Text
+2. Undo
+3. Redo
+4. Display Text
+5. Exit
+Enter your choice: 1
+Enter text to add: BBIT
+Text added.
+
+-----------------------------
+Current Text: Hello BBIT
+-----------------------------
+
+1. Write Text
+2. Undo
+3. Redo
+4. Display Text
+5. Exit
+Enter your choice: 2
+Undo done.
+
+-----------------------------
+Current Text: Hello 
+-----------------------------
+
+1. Write Text
+2. Undo
+3. Redo
+4. Display Text
+5. Exit
+Enter your choice: 3
+Redo done.
+
+-----------------------------
+Current Text: Hello BBIT
+-----------------------------
+
+1. Write Text
+2. Undo
+3. Redo
+4. Display Text
+5. Exit
+Enter your choice: 2
+Undo done.
+
+-----------------------------
+Current Text: Hello 
+-----------------------------
+
+1. Write Text
+2. Undo
+3. Redo
+4. Display Text
+5. Exit
+Enter your choice: 2
+Undo done.
+
+-----------------------------
+Current Text: [Empty]
+-----------------------------
+
+1. Write Text
+2. Undo
+3. Redo
+4. Display Text
+5. Exit
+Enter your choice: 2
+Nothing to Undo!
+
+-----------------------------
+Current Text: [Empty]
+-----------------------------
+
+1. Write Text
+2. Undo
+3. Redo
+4. Display Text
+5. Exit
+Enter your choice: 5
+Exiting program...
+
+[Process completed - press Enter]
 
 # 5.2 Database / File Handling Implementation
 
