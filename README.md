@@ -117,12 +117,17 @@ The program is structured into three logical layers inside a C console applicati
 ```
 
 # 4.2 Data Flow Diagram (DFD) & Flowchart
+Level 0 (Context Flow): The User passes commands (Write, Undo, Redo, Display) to the Text Editor System, and the system outputs either the updated document text or a stack warning message.
 
+* Operation Flow:
+* Write: Copy currentText to undoStack--> Reset redoStack.top=1--> Concatenate new string to currentText using strcat().
+* Undo: Check undoStack.top == -1. If True, print warning. If False, push(redoStack, currentText) -->pop(undoStack, currentText).
+* Redo: Check redoStack.top == -1. If True, print warning. If False, push(undoStack, currentText) --> pop(redoStack, currentText).
 ## 4.2 Control Flowchart
 
 ### Figure 4.2: Control Flowchart for Undo-Redo Text Editor
 
-text
+```text
                         +-----------------------+
 
                         |         START         |
