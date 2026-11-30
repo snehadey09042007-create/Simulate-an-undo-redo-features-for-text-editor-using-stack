@@ -1,13 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DSA Mini Project: Simple Text Editor</title>
 <style>
-  body { font-family: Arial, sans-serif; background: #f0f2f5; margin: 0; padding: 30px 15px; display: flex; justify-content: center; color: #333; }
+  body { font-family: Arial, sans-serif; background: #f0f2f5; padding: 30px 15px; display: flex; justify-content: center; color: #333; }
   .card { background: #fff; width: 100%; max-width: 550px; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
-  h2 { text-align: center; margin: 0 0 5px; color: #1f2937; }
+  h2 { text-align: center; margin: 0 0 5px; }
   .subtitle { text-align: center; color: #6b7280; font-size: 13px; margin-bottom: 20px; }
   input { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; margin-bottom: 12px; }
   .btn { padding: 12px; border: none; border-radius: 6px; font-size: 14px; font-weight: bold; cursor: pointer; }
@@ -24,87 +23,86 @@
 </style>
 </head>
 <body>
-
 <div class="card">
   <h2>Simple Text Editor</h2>
   <div class="subtitle">Stack Implementation (Undo / Redo Operation)</div>
-
   <input type="text" id="txt" placeholder="Enter text to add...">
-  <button type="button" class="btn btn-primary" id="writeBtn">1. Write Text (Push to Undo Stack)</button>
-
+  <button type="button" class="btn btn-primary" onclick="writeText()">1. Write Text (Push to Undo Stack)</button>
   <div class="btn-row">
-    <button type="button" class="btn btn-undo" id="undoBtn">2. Undo</button>
-    <button type="button" class="btn btn-redo" id="redoBtn">3. Redo</button>
+    <button type="button" class="btn btn-undo" onclick="undoText()">2. Undo</button>
+    <button type="button" class="btn btn-redo" onclick="redoText()">3. Redo</button>
   </div>
-
   <div class="msg" id="msg"></div>
-
-  <div class="status">
-    <strong>Current Text: </strong><span id="cur">[Empty]</span>
-  </div>
-
+  <div class="status"><strong>Current Text: </strong><span id="cur">[Empty]</span></div>
   <div class="title">4. Undo Stack History (Top First)</div>
   <div id="uList"><div class="empty">Undo Stack is empty</div></div>
-
   <div class="title">5. Redo Stack History (Top First)</div>
   <div id="rList"><div class="empty">Redo Stack is empty</div></div>
 </div>
-
 <script>
-  let undoStack = [];
-  let redoStack = [];
-  let currentText = "";
+  var undoStack = [];
+  var redoStack = [];
+  var currentText = "";
 
   function showMsg(t, err) {
-    const m = document.getElementById("msg");
+    var m = document.getElementById("msg");
     m.style.color = err ? "#d93025" : "#1e8e3e";
-    m.textContent = t;
-    setTimeout(() => { m.textContent = ""; }, 2000);
+    m.innerText = t;
   }
 
-  function render() {
-    document.getElementById("cur").textContent = currentText === "" ? "[Empty]" : '"' + currentText + '"';
+  function updateUI() {
+    document.getElementById("cur").innerText = currentText === "" ? "[Empty]" : '"' + currentText + '"';
+    var uHtml = "";
+    if (undoStack.length === 0) {
+      uHtml = '<div class="empty">Undo Stack is empty</div>';
+    } else {
+      for (var i = undoStack.length - 1; i >= 0; i--) {
+        var label = (i === undoStack.length - 1) ? "Top" : "Item";
+        var val = undoStack[i] === "" ? "[Empty]" : '"' + undoStack[i] + '"';
+        uHtml += '<div class="item"><span>' + val + '</span><span class="badge" style="background:#d97706">' + label + '</span></div>';
+      }
+    }
+    document.getElementById("uList").innerHTML = uHtml;
 
-    const u = document.getElementById("uList");
-    u.innerHTML = undoStack.length === 0 ? '<div class="empty">Undo Stack is empty</div>' :
-      undoStack.slice().reverse().map((val, idx) =>
-        <div class="item"><span>${val === "" ? "[Empty]" : '"' + val + '"'}</span><span class="badge" style="background:#d97706">${idx === 0 ? "Top" : "Item"}</span></div>
-      ).join("");
-
-    const r = document.getElementById("rList");
-    r.innerHTML = redoStack.length === 0 ? '<div class="empty">Redo Stack is empty</div>' :
-      redoStack.slice().reverse().map((val, idx) =>
-        <div class="item"><span>${val === "" ? "[Empty]" : '"' + val + '"'}</span><span class="badge" style="background:#0284c7">${idx === 0 ? "Top" : "Item"}</span></div>
-      ).join("");
+    var rHtml = "";
+    if (redoStack.length === 0) {
+      rHtml = '<div class="empty">Redo Stack is empty</div>';
+    } else {
+      for (var j = redoStack.length - 1; j >= 0; j--) {
+        var rLabel = (j === redoStack.length - 1) ? "Top" : "Item";
+        var rVal = redoStack[j] === "" ? "[Empty]" : '"' + redoStack[j] + '"';
+        rHtml += '<div class="item"><span>' + rVal + '</span><span class="badge" style="background:#0284c7">' + rLabel + '</span></div>';
+      }
+    }
+    document.getElementById("rList").innerHTML = rHtml;
   }
 
-  document.getElementById("writeBtn").onclick = function() {
-    const inp = document.getElementById("txt");
+  function writeText() {
+    var inp = document.getElementById("txt");
     if (inp.value === "") { showMsg("Please enter some text first!", true); return; }
     undoStack.push(currentText);
     redoStack = [];
-    currentText += inp.value;
+    currentText = currentText + inp.value;
     inp.value = "";
     showMsg("Text added.", false);
-    render();
-  };
+    updateUI();
+  }
 
-  document.getElementById("undoBtn").onclick = function() {
+  function undoText() {
     if (undoStack.length === 0) { showMsg("Nothing to Undo!", true); return; }
     redoStack.push(currentText);
     currentText = undoStack.pop();
     showMsg("Undo done.", false);
-    render();
-  };
+    updateUI();
+  }
 
-  document.getElementById("redoBtn").onclick = function() {
+  function redoText() {
     if (redoStack.length === 0) { showMsg("Nothing to Redo!", true); return; }
     undoStack.push(currentText);
     currentText = redoStack.pop();
     showMsg("Redo done.", false);
-    render();
-  };
+    updateUI();
+  }
 </script>
-
 </body>
 </html>
