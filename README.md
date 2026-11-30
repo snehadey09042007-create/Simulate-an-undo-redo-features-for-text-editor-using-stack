@@ -150,7 +150,145 @@ CHAPTER 5: IMPLEMENTATION
 
 We developed and tested the entire project in C using Visual Studio Code (VS Code) as our primary IDE and compiled it with the MinGW GCC Compiler. Since C does not have built-in stack containers, we used standard C libraries (<stdio.h>, <stdlib.h>, <string.h>) to build our custom Stack structure and string handling functions. For version control and source code management, we used Git and hosted the repository on GitHub, running the compiled executable locally on a Windows 11 environment.
 
+source code
+<h1>Simple Text Editor (Undo & Redo using Stack in C)</h1>
 
+<p>A console-based text editor written in C that demonstrates how the <b>Stack data structure</b> is used to implement <b>Undo</b> and <b>Redo</b> functionality.</p>
+
+<h2>Source Code</h2>
+
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+#define MAX 50          
+#define SIZE 500        
+
+struct Stack {
+    char data[MAX][SIZE];
+    int top;
+};
+
+struct Stack undoStack, redoStack;
+char currentText[SIZE] = "";
+
+
+void push(struct Stack *s, char str[]) {
+    if (s-&gt;top == MAX - 1) {
+        printf("Stack Overflow! Cannot save more history.\n");
+        return;
+    }
+    s-&gt;top++;
+    strcpy(s-&gt;data[s-&gt;top], str);
+}
+
+
+void pop(struct Stack *s, char str[]) {
+    if (s-&gt;top == -1) {
+        return;
+    }
+    strcpy(str, s-&gt;data[s-&gt;top]);
+    s-&gt;top--;
+}
+
+
+void writeText() {
+    char newText[SIZE];
+    printf("Enter text to add: ");
+    fgets(newText, SIZE, stdin);
+    
+    
+    newText[strcspn(newText, "\n")] = '\0';
+
+    
+    if (strlen(currentText) + strlen(newText) &gt;= SIZE - 1) {
+        printf("Text limit reached! Cannot add more.\n");
+        return;
+    }
+
+    
+    push(&amp;undoStack, currentText);
+
+    
+    redoStack.top = -1;
+
+    
+    strcat(currentText, newText);
+    printf("Text added.\n");
+}
+
+
+void undo() {
+    if (undoStack.top == -1) {
+        printf("Nothing to Undo!\n");
+        return;
+    }
+    push(&amp;redoStack, currentText);
+    pop(&amp;undoStack, currentText);
+    printf("Undo done.\n");
+}
+
+
+void redo() {
+    if (redoStack.top == -1) {
+        printf("Nothing to Redo!\n");
+        return;
+    }
+    push(&amp;undoStack, currentText);
+    pop(&amp;redoStack, currentText);
+    printf("Redo done.\n");
+}
+
+
+void showText() {
+    printf("\n-----------------------------\n");
+    if (strlen(currentText) == 0) {
+        printf("Current Text: [Empty]\n");
+    } else {
+        printf("Current Text: %s\n", currentText);
+    }
+    printf("-----------------------------\n");
+}
+
+int main() {
+    int choice;
+
+   
+    undoStack.top = -1;
+    redoStack.top = -1;
+
+    printf("=== Simple Text Editor (Undo / Redo using Stack) ===\n");
+
+    while (1) {
+        printf("\n1. Write Text\n2. Undo\n3. Redo\n4. Display Text\n5. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &amp;choice);
+        getchar(); 
+
+        switch (choice) {
+            case 1:
+                writeText();
+                showText();
+                break;
+            case 2:
+                undo();
+                showText();
+                break;
+            case 3:
+                redo();
+                showText();
+                break;
+            case 4:
+                showText();
+                break;
+            case 5:
+                printf("Exiting program...\n");
+                return 0;
+            default:
+                printf("Invalid choice! Try again.\n");
+        }
+    }
+    return 0;
+}</code></pre>
 
 # 5.2 Database / File Handling Implementation
 
